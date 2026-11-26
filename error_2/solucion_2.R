@@ -14,7 +14,7 @@ parse_kegg_groups_x <- function(kgml) {
     member_ids <- xml2::xml_attr(components, "id")
     tibble::tibble(member_id = member_ids, meta_id = group_id)
   })
-
+  
   # Agregue esta condicional donde si no hay type = "group"
   # entonces group_components tiene 0 filas y se le asigna null al resultado que
   # saldria de esto
@@ -69,14 +69,14 @@ combine_kegg_network_x <- function (kgml)
         meta_id = dplyr::coalesce(meta_id, id)
       ), # si es falso (es decir sin filas y por lo tanto el xml no tenia type = "group" )
       dplyr::mutate(tibble::tibble(id = all_ids, meta_id = all_ids),
-      meta_id = dplyr::coalesce(meta_id, id) #no hace el left join con mapping ya que mapping esta vacio
+                    meta_id = dplyr::coalesce(meta_id, id) #no hace el left join con mapping ya que mapping esta vacio
                     # y entonces no necesita hacer el cambio de grupo
       )
     )
   
-
-tidygraph::as_tbl_graph(igraph::graph_from_data_frame(edges,
-                                                      vertices = node_tbl, directed = TRUE))
+  
+  tidygraph::as_tbl_graph(igraph::graph_from_data_frame(edges,
+                                                        vertices = node_tbl, directed = TRUE))
 }
 
 
@@ -89,5 +89,5 @@ kgml <- xml2::read_xml("https://rest.kegg.jp/get/hsa04014/kgml")
 
 kgml <- fetch_kegg_kgml("hsa04014")
 
-g <- combine_kegg_network(kgml)
+g <- combine_kegg_network_x(kgml)
 g
